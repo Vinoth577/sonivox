@@ -1,0 +1,27 @@
+# Sonivox
+
+Offline-first Python core for voice control of document and office apps. The project-specific `sonivox/` package provides deterministic command parsing, offline speech interfaces, and a versioned plugin API. Application integrations are external plugins; none are included here.
+
+## Setup
+
+```sh
+uv sync
+uv run sonivox
+uv run sonivox --listen
+uv run python -m unittest discover -s test
+```
+
+The CLI loads root `config.json`; use `uv run sonivox --config PATH` to override it. Relative model paths resolve beside that config. The default prompt accepts typed phrases and routes recognized commands to loaded plugins. Use `--listen` to capture microphone audio, recognize it locally with Vosk, parse the phrase, and dispatch it to the first plugin that handles it.
+
+## Offline voice smoke test
+
+Install microphone dependencies and place the Vosk model locally at `models/vosk-model-small-en-in-0.4` (or set another `speech.model_path` in config). Download the `vosk-model-small-en-in-0.4` archive from [Vosk's model page](https://alphacephei.com/vosk/models), then extract it under `models/`. The program never downloads models automatically. The model and runtime dependencies are optional and must be installed before `--listen` can run.
+
+```sh
+uv pip install --python .venv/bin/python -r requirements-voice.txt
+uv run python test/test_voice.py
+```
+
+## Plugins
+
+Plugins belong outside this repository in `/home/vinoth/Projects/sonivox-plugins`; set `SONIVOX_PLUGIN_DIR` to override. Run `uv run sonivox --plugins` to report discovered plugin versions, API compatibility, and local update metadata. Compatible plugins load at command runtime and receive private state under `~/.local/share/sonivox/plugins`; set `SONIVOX_DATA_DIR` to override. Local update checks do not download or replace files; installation belongs to a separate installer. See [plugin API and lifecycle](docs/plugins.md) and [project notes](docs/AGENT.md).
