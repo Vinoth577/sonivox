@@ -127,8 +127,18 @@ Verified: core tests 12/12, plugin fake tests 2/2, synthetic voice 8/8 phrases
 recognized, live Word: top→page 1, bottom→page 6, save/undo/scroll handled,
 bold/italic toggle −1↔0 on selected text. User live voice test pending.
 
-Not included: "find <text>" — free-text arguments don't fit grammar mode
-(fixed phrase list); needs a separate free-recognition mode, scoped later.
+### Phase 4b — Search command (find text) — DONE (2026-12-17)
+
+Two-step voice flow: bare "find"/"search" trigger (grammar mode) →
+`VoskSpeechRecognizer.set_grammar_mode(False)` free recognition for one
+utterance → grammar restored. Core: `FIND_TEXT` command with `text` payload
+(empty text = trigger sentinel), parser inline forms (`find elephant`,
+`search for ...`) and `parse_search_target`, runtime state machine, CLI prompt.
+Word plugin: `Selection.Find.Execute(text)`; not found → `False` (sample logs).
+Verified: core tests 14/14, plugin tests 2/2, synthetic voice→Word
+(find→elephant→page 2, next page→3, find→zebra not found→sample), typed
+two-step + inline. User live voice test pending. Note: pause briefly between
+"find" and the search word — the CLI prints "Listening for search text...".
 
 ### Phase 4 — Later vision — BLOCKED
 

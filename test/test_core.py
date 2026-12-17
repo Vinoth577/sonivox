@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sonivox.commands import CommandType
+from sonivox.commands import Command, CommandType
 from sonivox.config import load_config
 from sonivox.parser import CommandParser, grammar_phrases, number_words
 from sonivox.plugin_api import PluginContext
@@ -99,6 +99,22 @@ class ParserTests(unittest.TestCase):
         # New phrases are also available to grammar-mode recognition.
         self.assertIn("scroll down", grammar_phrases())
         self.assertIn("go to top", grammar_phrases())
+
+    def test_find_text_commands(self):
+        parser = CommandParser()
+        inline = parser.parse("find elephant")
+        self.assertEqual((inline.type, inline.text), (CommandType.FIND_TEXT, "elephant"))
+        self.assertEqual(parser.parse("search for quarterly report").text, "quarterly report")
+        bare = parser.parse("find")
+        self.assertEqual((bare.type, bare.text), (CommandType.FIND_TEXT, ""))
+        self.assertEqual(parser.parse_search_target("Quarterly Report."), "quarterly report")
+        self.assertIsNone(parser.parse_search_target("  "))
+        self.assertIn("find", grammar_phrases())
+        self.assertIn("search for", grammar_phrases())
+        with self.assertRaises(ValueError):
+            Command(CommandType.FIND_TEXT)  # search text required
+        with self.assertRaises(ValueError):
+            Command(CommandType.NEXT_PAGE, text="nope")  # text only for find
 
     def test_grammar_recognizer_output(self):
         parser = CommandParser()
@@ -193,6 +209,51 @@ class VoiceRuntimeTests(unittest.TestCase):
             self.assertIsNone(results[1].command)
             self.assertIsNone(results[1].handled_by)
             self.assertEqual(len(manager.commands), 1)
+
+        asyncio.run(run())
+
+    def test_find_two_step_switches_grammar_mode(self):
+        async def run():
+            phrases = iter(["find", "my invoice", "next page"])
+
+            class FakeAudio:
+                async def frames(self):
+                    for _ in range(3):
+                        yield b"frame"
+
+            class FakeRecognizer:
+                def __init__(self):
+                    self.modes = []
+
+                def set_grammar_mode(self, enabled: bool) -> None:
+                    self.modes.append(enabled)
+
+                async def transcribe(self, audio: bytes) -> str:
+                    return next(phrases)
+
+                async def finish(self) -> str:
+                    return ""
+
+            class FakeManager:
+                def __init__(self):
+                    self.commands = []
+
+                async def execute(self, command):
+                    self.commands.append(command)
+                    return "fake"
+
+            recognizer = FakeRecognizer()
+            manager = FakeManager()
+            service = VoiceCommandService(FakeAudio(), recognizer, manager)  # type: ignore[arg-type]
+            results = [result async for result in service.run()]
+
+            self.assertEqual(recognizer.modes, [False, True])  # free for target, then grammar
+            self.assertEqual((results[0].command.type, results[0].command.text), (CommandType.FIND_TEXT, ""))
+            self.assertIsNone(results[0].handled_by)  # trigger itself is not dispatched
+            self.assertEqual((results[1].command.type, results[1].command.text), (CommandType.FIND_TEXT, "my invoice"))
+            self.assertEqual(results[1].handled_by, "fake")
+            self.assertEqual(results[2].command.type, CommandType.NEXT_PAGE)
+            self.assertEqual(len(manager.commands), 2)
 
         asyncio.run(run())
 

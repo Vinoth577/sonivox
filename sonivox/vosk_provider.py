@@ -22,11 +22,27 @@ class VoskSpeechRecognizer:
             raise FileNotFoundError(f"Vosk model files not found in {model_path}")
         SetLogLevel(-1)
         self._model = Model(str(model_path))
+        self._sample_rate = sample_rate
         from sonivox.parser import grammar_phrases
 
         # Grammar mode: restrict decoding to Sonivox phrases (+ [unk] for non-command
         # speech). This is the largest accuracy gain available for a small model.
-        self._recognizer = KaldiRecognizer(self._model, sample_rate, json.dumps(grammar_phrases()))
+        self._grammar = json.dumps(grammar_phrases())
+        self._recognizer = KaldiRecognizer(self._model, sample_rate, self._grammar)
+
+    def set_grammar_mode(self, enabled: bool) -> None:
+        """Switch between command grammar and free recognition.
+
+        Recreating the recognizer resets any partial utterance, so call this
+        only between completed phrases (the runtime does). The loaded model
+        is reused; switching is fast.
+        """
+        from vosk import KaldiRecognizer
+
+        if enabled:
+            self._recognizer = KaldiRecognizer(self._model, self._sample_rate, self._grammar)
+        else:
+            self._recognizer = KaldiRecognizer(self._model, self._sample_rate)
 
     async def transcribe(self, audio: bytes) -> str:
         """Return text only when Vosk completes an utterance for these frames."""

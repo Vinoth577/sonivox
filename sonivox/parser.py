@@ -73,6 +73,9 @@ def grammar_phrases() -> list[str]:
         words = number_words(page)
         assert words is not None
         phrases.extend((f"page {words}", f"go to page {words}", f"go to {words}"))
+    # Bare search triggers: the runtime switches to free recognition for the
+    # following utterance, which supplies the (unaligned) search text.
+    phrases.extend(("find", "search", "search for"))
     phrases.append("[unk]")
     return phrases
 
@@ -145,10 +148,19 @@ class CommandParser:
         "make it italic": CommandType.ITALIC,
     }
 
+    def parse_search_target(self, phrase: str) -> str | None:
+        """Normalize a free-recognition utterance into search text."""
+        tokens = self._normalize(phrase)
+        return " ".join(tokens) or None
+
     def parse(self, phrase: str) -> Command | None:
         tokens = self._normalize(phrase)
         if not tokens:
             return None
+
+        find_command = self._parse_find(tokens)
+        if find_command is not None:
+            return find_command
 
         command_type = self._ALIASES.get(" ".join(tokens))
         if command_type is not None:
@@ -164,6 +176,17 @@ class CommandParser:
     def _normalize(phrase: str) -> list[str]:
         text = re.sub(r"[^\w\s]", " ", phrase.casefold().replace("-", " "))
         return [token for token in text.split() if token not in _FILLER]
+
+    @staticmethod
+    def _parse_find(tokens: list[str]) -> Command | None:
+        """Parse 'find [text]' / 'search [for] [text]' (bare trigger -> text='')."""
+        if tokens[0] == "find":
+            rest = tokens[1:]
+        elif tokens[0] == "search":
+            rest = tokens[2:] if tokens[:2] == ["search", "for"] else tokens[1:]
+        else:
+            return None
+        return Command(CommandType.FIND_TEXT, text=" ".join(rest))
 
     @staticmethod
     def _page_number_tokens(tokens: list[str]) -> list[str] | None:

@@ -78,6 +78,12 @@ async def _run_prompt(manager: PluginManager) -> None:
             if command is None:
                 print("Unrecognized command")
                 continue
+            if command.type is CommandType.FIND_TEXT and command.text == "":
+                text = parser.parse_search_target(input("Text to search: "))
+                if text is None:
+                    print("Search cancelled")
+                    continue
+                command = Command(CommandType.FIND_TEXT, text=text)
             handled_by = await manager.execute(command)
             print(f"{command} (handled by {handled_by})" if handled_by else f"{command} (no plugin handled it)")
     except EOFError:
@@ -108,7 +114,9 @@ async def _run_voice(config: AppConfig, manager: PluginManager) -> None:
         print("Speak a command. Press Ctrl-C to stop.")
         async for result in service.run():
             print(f"Recognized: {result.phrase}")
-            if result.command is None:
+            if result.command is not None and result.command.type is CommandType.FIND_TEXT and result.command.text == "":
+                print("Listening for search text... speak now")
+            elif result.command is None:
                 print("Unrecognized command")
             elif result.handled_by is None:
                 print(f"{result.command} (no plugin handled it)")
