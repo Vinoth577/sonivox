@@ -4,6 +4,14 @@ Offline-first Python core for voice control of document and office apps. The pro
 
 ## Setup
 
+Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1` — installs
+uv/Python 3.12 if needed, clones core + plugins side by side into
+`~/Projects`, syncs all extras (`voice`, `word`, `powerpoint`, `pdf`),
+downloads the Vosk model into `models/`, and runs the tests.
+Linux/macOS: `./install.sh` — same, with the `voice` extra only.
+
+Manual setup:
+
 ```sh
 uv sync
 uv run sonivox
