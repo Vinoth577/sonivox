@@ -27,7 +27,7 @@ create the very stuctured code. dont dumb all codes into single file.
 and remove the genral src/ folder, and create the project specif name(root dir name), 
 
 PLUGIN ARCHITECTURE:
-All application plugins will live in /home/vinoth/Projects/sonivox-plugins, outside this core repository.
+All application plugins will live in ~/Projects/sonivox-plugins, outside this core repository.
 The core owns a shared, versioned plugin API used by every plugin. It must discover plugin manifests and expose metadata, versions, API compatibility, and update availability. Plugin update checks must support local/offline metadata; plugin installation and replacement should remain a separate lifecycle operation.
 
 before start if u have any doubt ask me to calrify the project scope. 

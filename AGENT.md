@@ -1,6 +1,6 @@
 # Sonivox agent guidance
 
-Sonivox is an offline-first Python core for voice control of document and office apps. Keep the core app-neutral: integrations live in `/home/vinoth/Projects/sonivox-plugins` or `SONIVOX_PLUGIN_DIR`, outside this repository.
+Sonivox is an offline-first Python core for voice control of document and office apps. Keep the core app-neutral: integrations live in `~/Projects/sonivox-plugins` or `SONIVOX_PLUGIN_DIR`, outside this repository.
 
 - Keep Python modules in the project-specific `sonivox/` package.
 - Keep speech recognition behind provider interfaces. Do not add cloud services or assume training data exists.

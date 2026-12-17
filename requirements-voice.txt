@@ -1,3 +1,4 @@
-# Install separately from the core so offline core setup stays dependency-free.
+# Same packages as the `voice` optional extra in pyproject.toml (`uv sync --extra voice`).
+# Kept for `uv pip install` users; core setup stays dependency-free without it.
 vosk>=0.3.45
 PyAudio>=0.2.13

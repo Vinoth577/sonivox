@@ -14,7 +14,7 @@ class VoskSpeechRecognizer:
         except ImportError as exc:
             raise RuntimeError(
                 "Offline speech recognition is not installed. "
-                "Install requirements-voice.txt with uv."
+                "Install voice support with: uv sync --extra voice"
             ) from exc
 
         model_path = Path(model_path).expanduser().resolve()
@@ -22,7 +22,11 @@ class VoskSpeechRecognizer:
             raise FileNotFoundError(f"Vosk model files not found in {model_path}")
         SetLogLevel(-1)
         self._model = Model(str(model_path))
-        self._recognizer = KaldiRecognizer(self._model, sample_rate)
+        from sonivox.parser import grammar_phrases
+
+        # Grammar mode: restrict decoding to Sonivox phrases (+ [unk] for non-command
+        # speech). This is the largest accuracy gain available for a small model.
+        self._recognizer = KaldiRecognizer(self._model, sample_rate, json.dumps(grammar_phrases()))
 
     async def transcribe(self, audio: bytes) -> str:
         """Return text only when Vosk completes an utterance for these frames."""

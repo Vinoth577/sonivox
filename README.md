@@ -18,10 +18,12 @@ The CLI loads root `config.json`; use `uv run sonivox --config PATH` to override
 Install microphone dependencies and place the Vosk model locally at `models/vosk-model-small-en-in-0.4` (or set another `speech.model_path` in config). Download the `vosk-model-small-en-in-0.4` archive from [Vosk's model page](https://alphacephei.com/vosk/models), then extract it under `models/`. The program never downloads models automatically. The model and runtime dependencies are optional and must be installed before `--listen` can run.
 
 ```sh
-uv pip install --python .venv/bin/python -r requirements-voice.txt
+uv sync --extra voice
 uv run python test/test_voice.py
 ```
 
+On Windows the same commands work in PowerShell (`uv sync --extra voice`, then `uv run python test/test_voice.py`). `requirements-voice.txt` lists the same packages for `uv pip install` if preferred; on Windows pass `--python .venv\Scripts\python.exe` instead of `.venv/bin/python`.
+
 ## Plugins
 
-Plugins belong outside this repository in `/home/vinoth/Projects/sonivox-plugins`; set `SONIVOX_PLUGIN_DIR` to override. Run `uv run sonivox --plugins` to report discovered plugin versions, API compatibility, and local update metadata. Compatible plugins load at command runtime and receive private state under `~/.local/share/sonivox/plugins`; set `SONIVOX_DATA_DIR` to override. Local update checks do not download or replace files; installation belongs to a separate installer. See [plugin API and lifecycle](docs/plugins.md) and [project notes](docs/AGENT.md).
+Plugins belong outside this repository in `~/Projects/sonivox-plugins`; set `SONIVOX_PLUGIN_DIR` to override. Run `uv run sonivox --plugins` to report discovered plugin versions, API compatibility, and local update metadata. Compatible plugins load at command runtime and receive private state under `~/.local/share/sonivox/plugins` on Linux and `%LOCALAPPDATA%\sonivox\plugins` on Windows; set `SONIVOX_DATA_DIR` to override. Local update checks do not download or replace files; installation belongs to a separate installer. See [plugin API and lifecycle](docs/plugins.md) and [project notes](docs/AGENT.md).

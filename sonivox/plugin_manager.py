@@ -80,7 +80,7 @@ def default_plugin_directory() -> Path:
     import os
 
     configured = os.environ.get("SONIVOX_PLUGIN_DIR")
-    return Path(configured).expanduser() if configured else Path("/home/vinoth/Projects/sonivox-plugins")
+    return Path(configured).expanduser() if configured else Path.home() / "Projects" / "sonivox-plugins"
 
 
 def default_plugin_data_directory() -> Path:
@@ -88,11 +88,13 @@ def default_plugin_data_directory() -> Path:
     import os
 
     configured = os.environ.get("SONIVOX_DATA_DIR")
-    return (
-        Path(configured).expanduser()
-        if configured
-        else Path.home() / ".local" / "share" / "sonivox" / "plugins"
-    )
+    if configured:
+        return Path(configured).expanduser()
+    if sys.platform == "win32":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
+        return root / "sonivox" / "plugins"
+    return Path.home() / ".local" / "share" / "sonivox" / "plugins"
 
 
 def _parse_version(value: str, field: str) -> tuple[int, int, int]:

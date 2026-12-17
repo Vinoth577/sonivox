@@ -24,7 +24,7 @@ class MicrophoneAudioSource:
             import pyaudio
         except ImportError as exc:
             raise RuntimeError(
-                "Microphone support is not installed. Install requirements-voice.txt with uv."
+                "Microphone support is not installed. Install voice support with: uv sync --extra voice"
             ) from exc
 
         audio = pyaudio.PyAudio()

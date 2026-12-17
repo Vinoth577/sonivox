@@ -3,7 +3,7 @@
 All application integrations live in one directory outside the core checkout:
 
 ```text
-/home/vinoth/Projects/sonivox-plugins/
+~/Projects/sonivox-plugins/
 ├── libreoffice-writer/
 │   ├── plugin.toml
 │   └── plugin.py
@@ -12,7 +12,7 @@ All application integrations live in one directory outside the core checkout:
     └── plugin.py
 ```
 
-Set `SONIVOX_PLUGIN_DIR` to use a different directory. Each immediate child directory is one plugin. The core reads its `plugin.toml`; it does not need to scan or import plugin code to list metadata.
+Set `SONIVOX_PLUGIN_DIR` to use a different directory. Each immediate child directory is one plugin. The core reads its `plugin.toml`; it does not need to scan or import plugin code to list metadata. In `plugin.toml`, always write paths with forward slashes (`/`) — including on Windows. Backslashes are escape characters in TOML strings and make the manifest invalid (use `/` in `update_source`, which Windows accepts).
 
 ## Manifest fields
 
@@ -30,7 +30,7 @@ The API is versioned separately from the Sonivox core. The loader accepts plugin
 
 ## Shared contract
 
-Plugins import `Command`, `Plugin`, and `PluginContext` from `sonivox.plugin_api`. The core initializes compatible plugins with private data directories under `~/.local/share/sonivox/plugins`, configurable with `SONIVOX_DATA_DIR`. It routes each normalized command through loaded plugins in discovery order and stops at the first plugin whose `execute` returns `True`. Plugins return `False` for commands they do not handle. The core calls `shutdown` when unloading a plugin. They should not import core internals beyond this public API.
+Plugins import `Command`, `Plugin`, and `PluginContext` from `sonivox.plugin_api`. The core initializes compatible plugins with private data directories under `~/.local/share/sonivox/plugins` on Linux and `%LOCALAPPDATA%\sonivox\plugins` on Windows, configurable with `SONIVOX_DATA_DIR`. It routes each normalized command through loaded plugins in discovery order and stops at the first plugin whose `execute` returns `True`. Plugins return `False` for commands they do not handle. The core calls `shutdown` when unloading a plugin. They should not import core internals beyond this public API.
 
 ```python
 from sonivox.plugin_api import PluginContext
