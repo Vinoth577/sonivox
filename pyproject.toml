@@ -11,9 +11,12 @@ voice = [
     "vosk>=0.3.45",
     "PyAudio>=0.2.13",
 ]
-# Only for the external MS Word plugin (sonivox-plugins/microsoft-word);
+# Only for the external MS Word/PowerPoint plugins (sonivox-plugins/*);
 # the core itself never imports win32com.
 word = [
+    "pywin32>=306; sys_platform == 'win32'",
+]
+powerpoint = [
     "pywin32>=306; sys_platform == 'win32'",
 ]
 

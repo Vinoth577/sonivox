@@ -140,6 +140,18 @@ Verified: core tests 14/14, plugin tests 2/2, synthetic voice→Word
 two-step + inline. User live voice test pending. Note: pause briefly between
 "find" and the search word — the CLI prints "Listening for search text...".
 
+### Phase 4c — PowerPoint plugin — DONE (2026-12-17, user live test pending)
+
+`~/Projects/sonivox-plugins/powerpoint/` via COM (attach-only, edit view):
+next/prev/scroll→slide ±1, go to slide N (clamped), top/bottom slide,
+zoom `View.Zoom` ±10 (10–400), save, find (scan shape texts, goto match),
+bold/italic toggle (selected text range, else first text shape on slide),
+undo best-effort (toolbar control 128, else Ctrl+Z). Core gained a
+`powerpoint` uv extra (pywin32, same package as `word`).
+Verified: plugin fake tests 2/2, core 14/14, discovery lists powerpoint;
+live typed sequence handled by `powerpoint` with correct slide/zoom;
+synthetic voice find→elephant→slide 3. User live voice test pending.
+
 ### Phase 4 — Later vision — BLOCKED
 
 Custom tiny-vocabulary/wake-word training (task-001), plugin installer/updater,
