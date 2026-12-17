@@ -306,6 +306,9 @@ version = "0.1.0"
 source = { editable = "." }
 
 [package.optional-dependencies]
+pdf = [
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
 powerpoint = [
     { name = "pywin32", marker = "sys_platform == 'win32'" },
 ]
@@ -320,11 +323,12 @@ word = [
 [package.metadata]
 requires-dist = [
     { name = "pyaudio", marker = "extra == 'voice'", specifier = ">=0.2.13" },
+    { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'pdf'", specifier = ">=306" },
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'powerpoint'", specifier = ">=306" },
     { name = "pywin32", marker = "sys_platform == 'win32' and extra == 'word'", specifier = ">=306" },
     { name = "vosk", marker = "extra == 'voice'", specifier = ">=0.3.45" },
 ]
-provides-extras = ["voice", "word", "powerpoint"]
+provides-extras = ["voice", "word", "powerpoint", "pdf"]
 
 [[package]]
 name = "srt"

@@ -155,6 +155,20 @@ Verified: plugin fake tests 2/2, core 14/14, discovery lists powerpoint;
 live typed sequence handled by `powerpoint` with correct slide/zoom;
 synthetic voice find→elephant→slide 3. User live voice test pending.
 
+### Phase 4d — PowerPoint find color + PDF reader plugin — DONE (2026-12-17, user live tests pending)
+
+- PowerPoint find now colors the matched word red (`TextRange.Characters(...)`
+  + `Font.Color.RGB=255`, previous color restored on next search). Live-verified.
+- New plugin `~/Projects/sonivox-plugins/pdf-reader/` (SumatraPDF primary,
+  installed via Winget 3.6.1 per-user; Edge/Chrome/Acrobat/Firefox PDF windows
+  also detected). Keyboard-driven: PageUp/Down, arrows, Home/End, Ctrl+G goto
+  page, Ctrl+± zoom, Ctrl+F find (viewer highlights matches). Save/undo/bold/
+  italic return False (read-only). Focus via SetForegroundWindow with
+  AttachThreadInput fallback (live-verified; foreground lock blocks naive calls).
+- Core gained a `pdf` uv extra (pywin32). Verified: plugin fake tests 2/2,
+  core 14/14, live SumatraPDF window driven through the manager (typed + voice
+  find), all commands `handled_by: pdf-reader`.
+
 ### Phase 4 — Later vision — BLOCKED
 
 Custom tiny-vocabulary/wake-word training (task-001), plugin installer/updater,

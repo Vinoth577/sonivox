@@ -19,6 +19,9 @@ word = [
 powerpoint = [
     "pywin32>=306; sys_platform == 'win32'",
 ]
+pdf = [
+    "pywin32>=306; sys_platform == 'win32'",
+]
 
 [project.scripts]
 sonivox = "sonivox:main"
