@@ -82,8 +82,17 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 Run-Step "uv python install 3.12" { uv python install 3.12 }
 
+Step "Checking git"
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    throw "git is required but was not found on PATH. Install Git for Windows and re-run."
+    Run-Step "install git" {
+        if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget install --id Git.Git --exact --silent --accept-package-agreements --accept-source-agreements
+            Refresh-Path
+        }
+    }
+    if (-not $DryRun -and -not (Get-Command git -ErrorAction SilentlyContinue)) {
+        throw "git is required but was not found on PATH. Install Git for Windows and re-run."
+    }
 }
 
 # --- Repos side by side ------------------------------------------------------

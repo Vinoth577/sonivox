@@ -4,6 +4,30 @@ Offline-first Python core for voice control of document and office apps. The pro
 
 ## Setup
 
+### One-line install (recommended)
+
+Fastest way: copy-paste the one-line install command below — no manual setup needed. It downloads the installer from GitHub and runs it: clones both repos, installs Python/extras, downloads the Vosk model, and runs tests.
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/Vinoth577/sonivox/main/install.ps1 | iex
+```
+
+**Linux/macOS:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Vinoth577/sonivox/main/install.sh | bash
+```
+
+**Direct download links (alternative):**
+
+- Core (zip): https://github.com/Vinoth577/sonivox/archive/refs/heads/main.zip
+- Plugins (zip): https://github.com/Vinoth577/sonivox-plugins/archive/refs/heads/main.zip
+- Installer only: [install.ps1](https://raw.githubusercontent.com/Vinoth577/sonivox/main/install.ps1) · [install.sh](https://raw.githubusercontent.com/Vinoth577/sonivox/main/install.sh)
+
+Or run the installer from a clone:
+
 Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1` — installs
 uv/Python 3.12 if needed, clones core + plugins side by side into
 `~/Projects`, syncs all extras (`voice`, `word`, `powerpoint`, `pdf`),
