@@ -94,8 +94,9 @@ commands correct through the real recognizer→parser→runtime chain, unknown s
   log written to `%LOCALAPPDATA%\sonivox\plugins\sample\commands.log`.
 - [x] Hardening tests added: fake audio/recognizer runtime dispatch, config errors
   (missing file, bad backend, bad channels). Total: **11/11 tests pass**.
-- [ ] Mark `task-002` DONE once the user reviews and commits (all acceptance criteria
-  verified except the commit itself, which is still pending).
+- [x] Committed 2026-12-17: core `37b48af`, plugins repo `ab6f41b` (new repo in
+  `~/Projects/sonivox-plugins`); `task-002` marked DONE. Push pending: `gh` not installed
+  on this PC — run `git push` in the core repo when ready.
 
 ### Phase 3 — MS Word plugin (1–3 days) — DONE (2026-12-17, user live voice→Word test PASSED)
 
