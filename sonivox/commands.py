@@ -8,8 +8,16 @@ class CommandType(StrEnum):
     NEXT_PAGE = "next_page"
     PREVIOUS_PAGE = "previous_page"
     GO_TO_PAGE = "go_to_page"
+    GO_TO_START = "go_to_start"
+    GO_TO_END = "go_to_end"
+    SCROLL_UP = "scroll_up"
+    SCROLL_DOWN = "scroll_down"
     ZOOM_IN = "zoom_in"
     ZOOM_OUT = "zoom_out"
+    SAVE_DOCUMENT = "save_document"
+    UNDO = "undo"
+    BOLD = "bold"
+    ITALIC = "italic"
 
 
 @dataclass(frozen=True, slots=True)

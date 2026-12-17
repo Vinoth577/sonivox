@@ -117,6 +117,19 @@ commands correct through the real recognizer→parser→runtime chain, unknown s
 - [x] User live test PASSED (2026-12-17): opened Word, spoke commands with `--listen`, saw pages move directly.
 - **Done when:** `uv run sonivox --listen` → say "next page" → Word moves (user's real voice).
 
+### Phase 4a — More Word commands — DONE (2026-12-17)
+
+New core command types + parser aliases (grammar includes them automatically):
+`scroll_up/down`, `go_to_start/end`, `save_document`, `undo`, `bold`, `italic`.
+Word plugin implements them via COM (`SmallScroll`, `HomeKey/EndKey(wdStory)`,
+`Document.Save/Undo`, `Selection.Font.Bold/Italic` deterministic toggle).
+Verified: core tests 12/12, plugin fake tests 2/2, synthetic voice 8/8 phrases
+recognized, live Word: top→page 1, bottom→page 6, save/undo/scroll handled,
+bold/italic toggle −1↔0 on selected text. User live voice test pending.
+
+Not included: "find <text>" — free-text arguments don't fit grammar mode
+(fixed phrase list); needs a separate free-recognition mode, scoped later.
+
 ### Phase 4 — Later vision — BLOCKED
 
 Custom tiny-vocabulary/wake-word training (task-001), plugin installer/updater,

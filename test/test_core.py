@@ -79,6 +79,27 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(parser.parse("go to 5").page, 5)
         self.assertIsNone(parser.parse("open settings"))
 
+    def test_document_editing_commands(self):
+        parser = CommandParser()
+        cases = {
+            "scroll down": CommandType.SCROLL_DOWN,
+            "scroll up": CommandType.SCROLL_UP,
+            "go to top": CommandType.GO_TO_START,
+            "go to beginning": CommandType.GO_TO_START,
+            "go to bottom": CommandType.GO_TO_END,
+            "end of document": CommandType.GO_TO_END,
+            "save document": CommandType.SAVE_DOCUMENT,
+            "undo": CommandType.UNDO,
+            "make it bold": CommandType.BOLD,
+            "italic": CommandType.ITALIC,
+        }
+        for phrase, expected in cases.items():
+            with self.subTest(phrase=phrase):
+                self.assertEqual(parser.parse(phrase).type, expected)
+        # New phrases are also available to grammar-mode recognition.
+        self.assertIn("scroll down", grammar_phrases())
+        self.assertIn("go to top", grammar_phrases())
+
     def test_grammar_recognizer_output(self):
         parser = CommandParser()
         self.assertEqual(parser.parse("[unk] next page").type, CommandType.NEXT_PAGE)
