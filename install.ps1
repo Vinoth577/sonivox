@@ -110,6 +110,21 @@ Run-Step "uv sync in $corePath" {
     finally { Pop-Location }
 }
 
+# --- System-wide `sonivox` command -------------------------------------------
+Step "Installing 'sonivox' command (user PATH)"
+$binDir = Join-Path $env:LOCALAPPDATA "Programs\Sonivox"
+$shimPath = Join-Path $binDir "sonivox.cmd"
+Run-Step "write $shimPath and add $binDir to user PATH" {
+    New-Item -ItemType Directory -Force $binDir | Out-Null
+    $shim = "@echo off`r`nuv run --extra voice --extra word --extra powerpoint --extra pdf --project `"$corePath`" sonivox %*`r`n"
+    Set-Content -Path $shimPath -Value $shim -Encoding Ascii
+    $userPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -split ";" -notcontains $binDir) {
+        [System.Environment]::SetEnvironmentVariable("Path", "$userPath;$binDir", "User")
+    }
+    Refresh-Path
+}
+
 # --- Vosk model --------------------------------------------------------------
 Step "Vosk model"
 $modelFinal = Join-Path $corePath "models\$ModelDirName\am\final.mdl"
@@ -150,4 +165,5 @@ if (-not $sumatra) {
 }
 
 Step "Done"
-Write-Host "Open Word/PowerPoint/SumatraPDF, then:  cd $corePath; uv run sonivox --listen"
+Write-Host "Open Word/PowerPoint/SumatraPDF, then open a NEW PowerShell window and run:  sonivox --listen"
+Write-Host "(works from any folder; equivalent inside the repo: uv run sonivox --listen)"

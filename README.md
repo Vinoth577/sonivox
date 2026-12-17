@@ -6,7 +6,7 @@ Offline-first Python core for voice control of document and office apps. The pro
 
 ### One-line install (recommended)
 
-Fastest way: copy-paste the one-line install command below — no manual setup needed. It downloads the installer from GitHub and runs it: clones both repos, installs Python/extras, downloads the Vosk model, and runs tests.
+Fastest way: copy-paste the one-line install command below — no manual setup needed. It downloads the installer from GitHub and runs it: clones both repos, installs Python/extras, downloads the Vosk model, puts a system-wide `sonivox` command on your PATH, and runs tests. After installing, open a **new terminal** and run `sonivox --listen` from any folder (there is no `run` subcommand: plain `sonivox` opens the typed prompt, `--listen` uses the microphone, `--plugins` lists plugins).
 
 **Windows (PowerShell):**
 

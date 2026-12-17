@@ -77,6 +77,29 @@ clone_or_pull sonivox-plugins "$PLUGINS_REPO" "$PLUGINS_PATH"
 step "Installing core environment (voice extra)"
 run sh -c "cd '$CORE_PATH' && uv sync --extra voice"
 
+# --- System-wide `sonivox` command -------------------------------------------
+step "Installing 'sonivox' command ($HOME/.local/bin)"
+BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
+if [ "$DRY_RUN" = "1" ]; then
+    printf '[dry-run] write %s/sonivox wrapper and add to PATH in ~/.bashrc/~/.zshrc\n' "$BIN_DIR"
+else
+    mkdir -p "$BIN_DIR"
+    {
+        printf '%s\n' '#!/bin/sh'
+        printf 'exec uv run --extra voice --extra word --extra powerpoint --extra pdf --project "%s" sonivox "$@"\n' "$CORE_PATH"
+    } > "$BIN_DIR/sonivox"
+    chmod +x "$BIN_DIR/sonivox"
+    case ":$PATH:" in
+        *":$BIN_DIR:"*) ;;
+        *) export PATH="$BIN_DIR:$PATH" ;;
+    esac
+    for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
+        if [ -f "$rc" ] && ! grep -q '# sonivox' "$rc" 2>/dev/null; then
+            printf '\n# sonivox\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+        fi
+    done
+fi
+
 # --- Vosk model --------------------------------------------------------------
 step "Vosk model"
 MODEL_FINAL="$CORE_PATH/models/$MODEL_DIR_NAME/am/final.mdl"
@@ -104,5 +127,6 @@ if [ "$SKIP_TESTS" != "1" ]; then
 fi
 
 step "Done"
-echo "Open your document/PDF app (e.g. LibreOffice, a browser PDF viewer), then:  cd $CORE_PATH && uv run sonivox --listen"
+echo "Open your document/PDF app (e.g. LibreOffice, a browser PDF viewer), then open a new terminal and run:  sonivox --listen"
+echo "(works from any folder; inside the repo the equivalent is: uv run sonivox --listen)"
 echo "On Windows the same flow targets Word/PowerPoint/SumatraPDF via install.ps1."
