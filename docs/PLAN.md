@@ -134,7 +134,10 @@ Two-step voice flow: bare "find"/"search" trigger (grammar mode) →
 utterance → grammar restored. Core: `FIND_TEXT` command with `text` payload
 (empty text = trigger sentinel), parser inline forms (`find elephant`,
 `search for ...`) and `parse_search_target`, runtime state machine, CLI prompt.
-Word plugin: `Selection.Find.Execute(text)`; not found → `False` (sample logs).
+Word plugin: `Selection.Find.Execute(text)` (with wrap-around retry from the
+top); the found range is highlighted yellow (`Range.HighlightColorIndex=7`,
+previous highlight cleared, persists in the document); not found → `False`
+(sample logs). Live-verified 2026-12-17 incl. voice find with cursor at end.
 Verified: core tests 14/14, plugin tests 2/2, synthetic voice→Word
 (find→elephant→page 2, next page→3, find→zebra not found→sample), typed
 two-step + inline. User live voice test pending. Note: pause briefly between
